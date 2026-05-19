@@ -82,7 +82,7 @@ export default function NuevoServicePage() {
             </Field>
 
             <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-              <Button asChild variant="outline" size="lg" className="h-12 sm:w-40">
+              <Button asChild variant="outline" size="lg" className="h-12 border-border sm:w-40">
                 <Link href="/buscar">Cancelar</Link>
               </Button>
               <Button size="lg" className="h-12 font-semibold sm:w-48">
