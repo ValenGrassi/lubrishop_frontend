@@ -1,5 +1,8 @@
+"use client"
+
+import { useState } from "react"
 import Link from "next/link"
-import { Plus, Search, Phone, User, Calendar, Gauge, Droplet } from "lucide-react"
+import { Plus, Search, Phone, User, Calendar, Gauge, Droplet, AlertCircle } from "lucide-react"
 import { Navbar } from "@/components/navbar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -7,7 +10,42 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 
+const MOCK_RESULT = {
+  patente: "AB123CD",
+  cliente: "Juan Pérez",
+  telefono: "11 5555-5555",
+  fecha: "10/05/2026",
+  kilometraje: "85.400 km",
+  aceite: "5W40",
+  filtros: [
+    { label: "Filtro de aceite", activo: true },
+    { label: "Filtro de aire", activo: true },
+    { label: "Filtro de combustible", activo: false },
+  ],
+  proximoService: "90.400 km",
+}
+
+type SearchState = "idle" | "found" | "not-found"
+
 export default function BuscarPage() {
+  const [query, setQuery] = useState("")
+  const [searchState, setSearchState] = useState<SearchState>("idle")
+  const [result, setResult] = useState<typeof MOCK_RESULT | null>(null)
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault()
+    const normalized = query.trim().toUpperCase()
+    if (!normalized) return
+
+    if (normalized === MOCK_RESULT.patente) {
+      setResult(MOCK_RESULT)
+      setSearchState("found")
+    } else {
+      setResult(null)
+      setSearchState("not-found")
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -22,17 +60,26 @@ export default function BuscarPage() {
           </p>
         </div>
 
-        <Card className="mb-10 border-border shadow-md">
+        {/* Search form */}
+        <Card className="mb-8 border-border shadow-md">
           <CardContent className="p-6 md:p-8">
-            <form className="flex flex-col gap-4 md:flex-row md:items-end">
+            <form onSubmit={handleSearch} className="flex flex-col gap-4 md:flex-row md:items-end">
               <div className="flex-1 space-y-2">
                 <label className="text-sm font-medium text-foreground">Patente</label>
                 <Input
-                  placeholder="Ej: AB123CD o AAA123"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value.toUpperCase())}
+                  placeholder="Ej: AB123CD"
+                  maxLength={8}
+                  aria-label="Patente del vehículo"
                   className="h-16 text-center text-2xl font-bold uppercase tracking-widest md:text-3xl"
                 />
               </div>
-              <Button size="lg" className="h-16 px-8 text-base font-semibold md:w-auto">
+              <Button
+                type="submit"
+                size="lg"
+                className="h-16 cursor-pointer px-8 text-base font-semibold md:w-auto"
+              >
                 <Search className="mr-2 size-5" />
                 Buscar
               </Button>
@@ -40,50 +87,76 @@ export default function BuscarPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-border shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-border bg-secondary/50">
-            <CardTitle className="text-xl text-primary">Resultado</CardTitle>
-            <Badge className="bg-primary text-primary-foreground">Encontrado</Badge>
-          </CardHeader>
-          <CardContent className="space-y-6 p-6 md:p-8">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <InfoItem icon={<Search className="size-4" />} label="Patente" value="AB123CD" mono />
-              <InfoItem icon={<User className="size-4" />} label="Cliente" value="Juan Pérez" />
-              <InfoItem icon={<Phone className="size-4" />} label="Teléfono" value="11 5555-5555" />
-            </div>
-
-            <Separator />
-
+        {/* Not found */}
+        {searchState === "not-found" && (
+          <div className="mb-6 flex items-center gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-5 text-sm text-destructive">
+            <AlertCircle className="size-5 shrink-0" />
             <div>
-              <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                Último service
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <InfoItem icon={<Calendar className="size-4" />} label="Fecha" value="10/05/2026" />
-                <InfoItem icon={<Gauge className="size-4" />} label="Kilometraje" value="85.400 km" />
-                <InfoItem icon={<Droplet className="size-4" />} label="Aceite" value="5W40" />
-              </div>
-
-              <div className="mt-5 flex flex-wrap gap-2">
-                <FilterBadge label="Filtro de aceite" active />
-                <FilterBadge label="Filtro de aire" active />
-                <FilterBadge label="Filtro de combustible" active={false} />
-              </div>
+              <p className="font-semibold">No encontramos resultados para esa patente.</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Verificá que sea correcta o consultá con el personal.
+              </p>
             </div>
+          </div>
+        )}
 
-            <Separator />
+        {/* Result card */}
+        {searchState === "found" && result && (
+          <Card className="border-border shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border bg-primary px-6 py-5">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wider text-primary-foreground/70">
+                  Patente
+                </p>
+                <CardTitle className="font-mono text-2xl tracking-widest text-primary-foreground">
+                  {result.patente}
+                </CardTitle>
+              </div>
+              <Badge className="bg-primary-foreground text-primary font-semibold">
+                Encontrado
+              </Badge>
+            </CardHeader>
+            <CardContent className="space-y-6 p-6 md:p-8">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <InfoItem icon={<User className="size-4" />} label="Cliente" value={result.cliente} />
+                <InfoItem icon={<Phone className="size-4" />} label="Teléfono" value={result.telefono} />
+              </div>
 
-            <Button variant="outline" className="w-full border-primary text-primary hover:bg-secondary">
-              Ver historial
-            </Button>
-          </CardContent>
-        </Card>
+              <Separator />
+
+              <div>
+                <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Último service
+                </h3>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <InfoItem icon={<Calendar className="size-4" />} label="Fecha" value={result.fecha} />
+                  <InfoItem icon={<Gauge className="size-4" />} label="Kilometraje" value={result.kilometraje} />
+                  <InfoItem icon={<Droplet className="size-4" />} label="Aceite" value={result.aceite} />
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {result.filtros.map((f) => (
+                    <FilterBadge key={f.label} label={f.label} active={f.activo} />
+                  ))}
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="flex items-center justify-between rounded-lg bg-secondary/60 px-4 py-3">
+                <span className="text-sm text-muted-foreground">Próximo service estimado</span>
+                <span className="font-semibold text-foreground">{result.proximoService}</span>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </main>
 
+      {/* FAB */}
       <Button
         asChild
         size="lg"
-        className="fixed bottom-6 right-6 h-14 gap-2 rounded-full px-6 text-base font-semibold shadow-xl md:bottom-8 md:right-8"
+        className="fixed bottom-6 right-6 h-14 cursor-pointer gap-2 rounded-full px-6 text-base font-semibold shadow-xl md:bottom-8 md:right-8"
       >
         <Link href="/nuevo">
           <Plus className="size-5" />
@@ -98,12 +171,10 @@ function InfoItem({
   icon,
   label,
   value,
-  mono,
 }: {
   icon: React.ReactNode
   label: string
   value: string
-  mono?: boolean
 }) {
   return (
     <div className="rounded-lg border border-border bg-secondary/30 p-4">
@@ -111,9 +182,7 @@ function InfoItem({
         {icon}
         {label}
       </div>
-      <div className={`text-lg font-semibold text-foreground ${mono ? "font-mono tracking-wider" : ""}`}>
-        {value}
-      </div>
+      <div className="text-lg font-semibold text-foreground">{value}</div>
     </div>
   )
 }

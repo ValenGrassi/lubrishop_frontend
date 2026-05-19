@@ -79,7 +79,7 @@ export default function HomePage() {
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 py-16 md:py-24">
         {/* Logo + title */}
         <div className="mb-10 flex flex-col items-center gap-4 text-center">
-          <div className="relative h-20 w-32">
+          <div className="relative h-28 w-48 md:h-36 md:w-60">
             <Image
               src="/lubricar-logo.jpg"
               alt="Lubricar logo"
