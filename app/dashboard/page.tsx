@@ -46,6 +46,8 @@ type Vehicle = {
   model?: string
   ownerName?: string
   phone?: string
+  nextServiceMileage?: number
+  cabinFilter: boolean
   oilType?: string
   oilFilter: boolean
   airFilter: boolean
@@ -67,6 +69,7 @@ export default function Dashboard() {
   const [formData, setFormData] = useState({
     plate: "",
     mileage: "",
+    nextServiceMileage: "",
     brand: "",
     model: "",
     ownerName: "",
@@ -75,6 +78,7 @@ export default function Dashboard() {
     oilFilter: false,
     airFilter: false,
     fuelFilter: false,
+    cabinFilter: false,
     notes: "",
     serviceDate: "",
   })
@@ -137,6 +141,8 @@ export default function Dashboard() {
       ownerName: "",
       phone: "",
       oilType: "",
+      nextServiceMileage: "",
+      cabinFilter: false,
       oilFilter: false,
       airFilter: false,
       fuelFilter: false,
@@ -151,6 +157,11 @@ export default function Dashboard() {
     setFormData({
       plate: vehicle.plate,
       mileage: vehicle.mileage.toString(),
+      nextServiceMileage:
+        vehicle.nextServiceMileage
+          ?.toString() || "",
+      cabinFilter:
+        vehicle.cabinFilter,
       brand: vehicle.brand || "",
       model: vehicle.model || "",
       ownerName: vehicle.ownerName || "",
@@ -165,29 +176,57 @@ export default function Dashboard() {
     setOpen(true)
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(
+    e: React.FormEvent
+  ) {
     e.preventDefault()
-
+  
     try {
       const token = getToken()
-      const method = editingVehicle ? "PUT" : "POST"
+  
+      const method =
+        editingVehicle
+          ? "PUT"
+          : "POST"
+  
       const url = editingVehicle
         ? `${API_URL}/vehicles/${editingVehicle.id}`
         : `${API_URL}/vehicles`
-
+  
+      const mileageNumber = Number(
+        formData.mileage
+      )
+  
+      const nextServiceMileage =
+        formData.nextServiceMileage &&
+        formData.nextServiceMileage !== ""
+          ? Number(
+              formData.nextServiceMileage
+            )
+          : mileageNumber + 5000
+  
       await fetch(url, {
         method,
+  
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          "Content-Type":
+            "application/json",
+  
+          Authorization:
+            `Bearer ${token}`,
         },
+  
         body: JSON.stringify({
           ...formData,
-          mileage: Number(formData.mileage),
+  
+          mileage: mileageNumber,
+  
+          nextServiceMileage,
         }),
       })
-
+  
       setOpen(false)
+  
       fetchVehicles()
     } catch (error) {
       console.log(error)
@@ -316,6 +355,16 @@ export default function Dashboard() {
                       label="Kilometraje"
                       value={`${vehicle.mileage.toLocaleString("es-AR")} km`}
                     />
+                    <InfoItem
+                      label="Próximo Service"
+                      value={
+                        vehicle.nextServiceMileage
+                          ? `${vehicle.nextServiceMileage.toLocaleString(
+                              "es-AR"
+                            )} km`
+                          : "-"
+                      }                    
+                    />
                   </div>
                 </div>
 
@@ -339,6 +388,7 @@ export default function Dashboard() {
                       <FilterBadge active={vehicle.oilFilter} label="Aceite" />
                       <FilterBadge active={vehicle.airFilter} label="Aire" />
                       <FilterBadge active={vehicle.fuelFilter} label="Combustible" />
+                      <FilterBadge active={vehicle.cabinFilter} label="Habitáculo" />
                     </div>
                   </div>
                 </div>
@@ -409,6 +459,24 @@ export default function Dashboard() {
                     type="number"
                     value={formData.mileage}
                     onChange={(e) => setFormData({ ...formData, mileage: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-foreground/80">Próximo service (km)</label>
+                  <Input
+                    placeholder="Ej: 55000"
+                    type="number"
+                    value={
+                      formData.nextServiceMileage
+                    }                  
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                  
+                        nextServiceMileage:
+                          e.target.value,
+                      })
+                    }
                   />
                 </div>
                 <div className="space-y-1">
@@ -515,6 +583,24 @@ export default function Dashboard() {
                       className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
                     />
                     Filtro de combustible
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                    <input
+                      type="checkbox"
+                      checked={
+                        formData.cabinFilter
+                      }
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                  
+                          cabinFilter:
+                            e.target.checked,
+                        })
+                      }
+                      className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+                    />
+                    Filtro de habitáculo
                   </label>
                 </div>
               </div>
