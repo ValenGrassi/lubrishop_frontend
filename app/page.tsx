@@ -3,234 +3,206 @@
 import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Search, Calendar, Gauge, Droplet, Phone, User, LogIn, AlertCircle } from "lucide-react"
+import { Search, LogIn, CarFront, CheckCircle2, Wrench, AlertCircle } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
-import { Badge } from "@/components/ui/badge"
 
-// Mock data — replace with real API call
-const MOCK_RESULT = {
-  patente: "AB123CD",
-  cliente: "Juan Pérez",
-  telefono: "11 5555-5555",
-  fecha: "10/05/2026",
-  kilometraje: "85.400 km",
-  aceite: "5W40",
-  filtros: [
-    { label: "Filtro de aceite", activo: true },
-    { label: "Filtro de aire", activo: true },
-    { label: "Filtro de combustible", activo: false },
-  ],
-  proximoService: "90.400 km",
+import { searchVehicle } from "@/services/vehicleService"
+
+interface VehicleData {
+  plate: string;
+  ownerName: string;
+  phone: string;
+  serviceDate: string;
+  mileage: number;
+  oilType: string;
+  oilFilter: boolean;
+  airFilter: boolean;
+  fuelFilter: boolean;
+  cabinFilter?: boolean;
+  brand?: string;
+  model?: string;
+  nextServiceMileage?: number;
+  notes?: string;
 }
 
-type SearchState = "idle" | "found" | "not-found"
+type SearchState = "idle" | "found" | "not-found" | "loading"
 
 export default function HomePage() {
   const [query, setQuery] = useState("")
   const [searchState, setSearchState] = useState<SearchState>("idle")
-  const [result, setResult] = useState<typeof MOCK_RESULT | null>(null)
+  const [result, setResult] = useState<VehicleData | null>(null)
 
-  function handleSearch(e: React.FormEvent) {
+  async function handleSearch(e: React.FormEvent) {
     e.preventDefault()
     const normalized = query.trim().toUpperCase()
     if (!normalized) return
 
-    if (normalized === MOCK_RESULT.patente) {
-      setResult(MOCK_RESULT)
+    try {
+      setSearchState("loading")
+      const data = await searchVehicle(normalized)
+      setResult(data)
       setSearchState("found")
-    } else {
+    } catch {
       setResult(null)
       setSearchState("not-found")
     }
   }
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background font-sans">
-      {/* Top bar */}
-      <header className="w-full border-b border-border bg-background">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 md:px-6">
-          <div className="flex items-center gap-3">
-            <div className="relative h-9 w-14">
-              <Image
-                src="/lubricar-logo.jpg"
-                alt="Lubricar"
-                fill
-                className="object-contain"
-                priority
-              />
-            </div>
-            <span className="hidden text-sm font-semibold tracking-wide text-foreground sm:block">
-              Service Tracker
-            </span>
-          </div>
+  const getChangedFiltersText = (res: VehicleData) => {
+    const filters = []
+    if (res.oilFilter) filters.push("aceite")
+    if (res.airFilter) filters.push("aire")
+    if (res.fuelFilter) filters.push("combustible")
+    if (res.cabinFilter) filters.push("habitáculo")
+    
+    if (filters.length === 0) return "ningún filtro extra"
+    if (filters.length === 1) return `el filtro de ${filters[0]}`
+    return `los filtros de ${filters.slice(0, -1).join(", ")} y ${filters[filters.length - 1]}`
+  }
 
-          <Button asChild variant="ghost" size="sm" className="gap-2 text-primary hover:text-primary">
-            <Link href="/login">
-              <LogIn className="size-4" />
-              <span>Ingresar</span>
-            </Link>
-          </Button>
+  return (
+    <div className="flex min-h-[100dvh] md:h-screen w-full flex-col bg-slate-50 font-sans text-slate-800 md:overflow-hidden">
+      
+      {/* Cabecera ultra minimalista */}
+      <header className="flex-none flex items-center justify-between px-4 sm:px-6 py-4 md:px-12">
+        <div className="relative h-10 w-28 md:h-12 md:w-36">
+          <Image
+            src="/lubricar-logo.jpg"
+            alt="Lubricar"
+            fill
+            className="object-contain"
+            priority
+          />
         </div>
+        <Button asChild variant="ghost" className="text-slate-500 hover:text-blue-600 hover:bg-blue-50">
+          <Link href="/login" className="flex items-center gap-2">
+            <LogIn className="size-4 md:size-5" />
+            <span className="hidden sm:inline font-medium">Ingreso</span>
+          </Link>
+        </Button>
       </header>
 
-      {/* Hero */}
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 py-16 md:py-24">
-        {/* Logo + title */}
-        <div className="mb-10 flex flex-col items-center gap-4 text-center">
-          <div className="relative h-28 w-48 md:h-36 md:w-60">
-            <Image
-              src="/lubricar-logo.jpg"
-              alt="Lubricar logo"
-              fill
-              className="object-contain"
-              priority
-            />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground text-balance md:text-4xl">
-              Consultá tu último service
-            </h1>
-            <p className="mt-2 text-base text-muted-foreground">
-              Ingresá la patente de tu vehículo para ver el historial
-            </p>
-          </div>
-        </div>
+      {/* Contenido principal */}
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 md:px-12 py-8 md:pb-10">
+        <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-20 items-center">
+          
+          {/* Columna Izquierda: Búsqueda */}
+          <div className="flex flex-col gap-4 md:gap-6 animate-in fade-in slide-in-from-left-8 duration-700">
+            <div>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-3 md:mb-4">
+                ¡Revisá tu auto <br className="hidden md:block"/> en un segundo! 🚗
+              </h1>
+              <p className="text-base md:text-lg text-slate-600 max-w-md">
+                Ingresá tu patente para saber cuándo fue tu último service y cuándo te toca el próximo. Fácil y rápido.
+              </p>
+            </div>
 
-        {/* Search form */}
-        <form onSubmit={handleSearch} className="w-full">
-          <div className="flex items-center overflow-hidden rounded-xl border-2 border-border bg-card shadow-sm transition-colors focus-within:border-primary">
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value.toUpperCase())}
-              placeholder="AB 123 CD"
-              maxLength={8}
-              aria-label="Patente del vehículo"
-              className="h-16 flex-1 border-0 bg-transparent text-center text-2xl font-bold uppercase tracking-[0.3em] shadow-none outline-none ring-0 placeholder:text-muted-foreground/40 focus-visible:ring-0 md:text-3xl"
-            />
-            <Button
-              type="submit"
-              size="lg"
-              className="m-1.5 h-12 gap-2 rounded-lg px-6 text-sm font-semibold"
-            >
-              <Search className="size-4" />
-              <span>Buscar</span>
-            </Button>
+            <form onSubmit={handleSearch} className="w-full max-w-md mt-2 md:mt-4">
+              <div className="flex flex-col gap-3 md:gap-4">
+                <div className="relative">
+                  <Input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value.toUpperCase())}
+                    placeholder="AB123CD"
+                    maxLength={8}
+                    className="h-16 md:h-24 w-full rounded-xl md:rounded-2xl border-2 border-slate-200 bg-white px-4 md:px-6 text-center text-xl md:text-3xl font-black uppercase tracking-[0.2em] md:tracking-[0.2em] text-slate-800 shadow-sm transition-colors placeholder:text-slate-200 focus-visible:border-blue-500 focus-visible:ring-0"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={searchState === "loading" || query.length < 6}
+                  className="h-14 md:h-16 w-full rounded-xl md:rounded-2xl bg-blue-600 text-base md:text-lg font-bold shadow-md hover:bg-blue-700 transition-all"
+                >
+                  <Search className="mr-2 size-4 md:size-5" />
+                  {searchState === "loading" ? "Buscando..." : "Buscar mi auto"}
+                </Button>
+              </div>
+            </form>
           </div>
-        </form>
 
-        {/* Result area */}
-        <div className="mt-8 w-full">
-          {searchState === "not-found" && (
-            <div className="flex items-center gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-5 text-sm text-destructive">
-              <AlertCircle className="size-5 shrink-0" />
-              <div>
-                <p className="font-semibold">No encontramos resultados para esa patente.</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Verificá que sea correcta o consultá con el personal.
+          {/* Columna Derecha: Resultados */}
+          <div className="relative flex min-h-[320px] md:min-h-0 md:h-[450px] w-full items-center justify-center rounded-3xl border-2 border-dashed border-slate-200 bg-slate-100/50 p-5 md:p-10">
+            
+            {/* Estado Inicial */}
+            {searchState === "idle" && (
+              <div className="text-center text-slate-400 animate-in fade-in zoom-in-95 duration-500">
+                <CarFront className="mx-auto size-12 md:size-16 mb-3 md:mb-4 opacity-50" />
+                <p className="text-base md:text-lg font-medium">Acá vas a ver los datos <br/> de tu vehículo.</p>
+              </div>
+            )}
+
+            {/* No encontrado */}
+            {searchState === "not-found" && (
+              <div className="text-center text-red-500 animate-in fade-in zoom-in-95 duration-300">
+                <div className="mx-auto mb-3 md:mb-4 flex size-12 md:size-16 items-center justify-center rounded-full bg-red-100">
+                  <AlertCircle className="size-6 md:size-8" />
+                </div>
+                <h3 className="text-lg md:text-xl font-bold mb-2">¡Ups! No lo encontramos</h3>
+                <p className="text-sm md:text-base text-slate-600">
+                  No tenemos registros para la patente <b>{query}</b>. ¿Está bien escrita?
                 </p>
               </div>
-            </div>
-          )}
+            )}
 
-          {searchState === "found" && result && (
-            <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-              {/* Card header */}
-              <div className="flex items-center justify-between border-b border-border bg-primary px-6 py-4">
+            {/* Encontrado - Modo Conversacional */}
+            {searchState === "found" && result && (
+              <div className="absolute inset-0 h-full w-full rounded-3xl bg-white p-6 md:p-8 shadow-xl border border-slate-100 flex flex-col justify-between overflow-y-auto animate-in fade-in zoom-in-95 duration-500">
+                
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-primary-foreground/70">
-                    Patente
-                  </p>
-                  <p className="font-mono text-2xl font-bold tracking-widest text-primary-foreground">
-                    {result.patente}
-                  </p>
-                </div>
-                <Badge className="bg-primary-foreground text-primary font-semibold">
-                  Encontrado
-                </Badge>
-              </div>
+                  <div className="mb-3 md:mb-4 flex items-center justify-between">
+                    <div className="flex items-center gap-2 md:gap-3">
+                      <div className="flex px-2 py-1 md:px-3 md:py-1 bg-slate-100 border border-slate-200 rounded-lg text-base md:text-lg font-black tracking-widest text-slate-700">
+                        {result.plate}
+                      </div>
+                    </div>
+                    {/* Se quitó el span del brand/model de esta sección */}
+                  </div>
 
-              <div className="p-6 space-y-6">
-                {/* Client info */}
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <InfoItem icon={<User className="size-4" />} label="Cliente" value={result.cliente} />
-                  <InfoItem icon={<Phone className="size-4" />} label="Teléfono" value={result.telefono} />
-                </div>
+                  <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2 md:mb-3">
+                    ¡Hola, {result.ownerName ? result.ownerName.split(" ")[0] : "Cliente"}! 👋
+                  </h2>
 
-                <Separator />
-
-                {/* Service details */}
-                <div>
-                  <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    Último service
+                  {/* CAMBIO: Texto explicativo dinámico con la marca y modelo */}
+                  <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                    El último service {result.brand ? `a tu ${result.brand} ${result.model || ""}`.trim() : "a tu vehículo"} lo hicimos el <b>{new Date(result.serviceDate).toLocaleDateString("es-AR")}</b>, cuando tenía <b>{result.mileage.toLocaleString("es-AR")} km</b>.
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    <InfoItem icon={<Calendar className="size-4" />} label="Fecha" value={result.fecha} />
-                    <InfoItem icon={<Gauge className="size-4" />} label="Kilometraje" value={result.kilometraje} />
-                    <InfoItem icon={<Droplet className="size-4" />} label="Aceite" value={result.aceite} />
+                  
+                  <div className="mt-3 flex flex-col gap-2 rounded-xl bg-slate-50 p-3 md:p-4 border border-slate-100">
+                    <div className="flex items-start gap-2 md:gap-3">
+                      <Wrench className="size-4 md:size-5 text-blue-500 mt-0.5 shrink-0" />
+                      <p className="text-xs md:text-sm text-slate-600">
+                        Ese día usamos aceite <b>{result.oilType || "No detallado"}</b> y te renovamos {getChangedFiltersText(result)}.
+                      </p>
+                    </div>
+                    {result.notes && (
+                      <p className="text-[11px] md:text-xs text-slate-500 italic border-t border-slate-200/60 pt-2 mt-1">
+                        <b>Nota técnica:</b> {result.notes}
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                {/* Filters */}
-                <div className="flex flex-wrap gap-2">
-                  {result.filtros.map((f) => (
-                    <span
-                      key={f.label}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-                        f.activo
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      <span
-                        className={`flex size-3.5 items-center justify-center rounded-full text-[10px] ${
-                          f.activo ? "bg-primary-foreground text-primary" : "bg-muted-foreground/30 text-muted-foreground"
-                        }`}
-                      >
-                        {f.activo ? "✓" : "—"}
-                      </span>
-                      {f.label}
-                    </span>
-                  ))}
+                <div className="mt-4 rounded-xl md:rounded-2xl bg-blue-600 p-4 md:p-5 text-white shadow-lg text-center flex flex-col justify-center shrink-0">
+                  <p className="text-blue-100 text-[10px] md:text-xs font-medium uppercase tracking-wider mb-1">
+                    Próximo service recomendado
+                  </p>
+                  <p className="text-2xl md:text-3xl font-black">
+                    A los {(result.nextServiceMileage || result.mileage + 5000).toLocaleString("es-AR")} km
+                  </p>
+                  <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-blue-200">
+                    ¡Te esperamos en Lubricar! ✨
+                  </p>
                 </div>
 
-                <Separator />
-
-                <div className="flex items-center justify-between rounded-lg bg-secondary/60 px-4 py-3">
-                  <span className="text-sm text-muted-foreground">Próximo service estimado</span>
-                  <span className="font-semibold text-foreground">{result.proximoService}</span>
-                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        &copy; {new Date().getFullYear()} Lubricar. Todos los derechos reservados.
-      </footer>
-    </div>
-  )
-}
-
-function InfoItem({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode
-  label: string
-  value: string
-}) {
-  return (
-    <div className="rounded-lg border border-border bg-secondary/30 p-4">
-      <div className="mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {icon}
-        {label}
-      </div>
-      <div className="text-base font-semibold text-foreground">{value}</div>
     </div>
   )
 }
