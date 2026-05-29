@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export function Navbar() {
   return (
@@ -40,7 +41,9 @@ export function Navbar() {
           </Button>
         </nav>
 
-        <DropdownMenu>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex cursor-pointer items-center gap-2 rounded-full p-1 transition-colors hover:bg-accent">
               <Avatar className="h-9 w-9 border-2 border-primary">
@@ -64,7 +67,8 @@ export function Navbar() {
               <Link href="/login">Cerrar sesión</Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
-        </DropdownMenu>
+          </DropdownMenu>
+        </div>
       </div>
     </header>
   )
