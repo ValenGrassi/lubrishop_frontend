@@ -7,6 +7,7 @@ import { Search, LogIn, CarFront, CheckCircle2, Wrench, AlertCircle } from "luci
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 import { searchVehicle } from "@/services/vehicleService"
 
@@ -63,7 +64,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex min-h-[100dvh] md:h-screen w-full flex-col bg-slate-50 font-sans text-slate-800 md:overflow-hidden">
+    <div className="flex min-h-[100dvh] md:h-screen w-full flex-col bg-background font-sans text-foreground md:overflow-hidden">
       
       {/* Cabecera ultra minimalista */}
       <header className="flex-none flex items-center justify-between px-4 sm:px-6 py-4 md:px-12">
@@ -76,12 +77,15 @@ export default function HomePage() {
             priority
           />
         </div>
-        <Button asChild variant="ghost" className="text-slate-500 hover:text-blue-600 hover:bg-blue-50">
-          <Link href="/login" className="flex items-center gap-2">
-            <LogIn className="size-4 md:size-5" />
-            <span className="hidden sm:inline font-medium">Ingreso</span>
-          </Link>
-        </Button>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <Button asChild variant="ghost" className="text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950">
+            <Link href="/login" className="flex items-center gap-2">
+              <LogIn className="size-4 md:size-5" />
+              <span className="hidden sm:inline font-medium">Ingreso</span>
+            </Link>
+          </Button>
+        </div>
       </header>
 
       {/* Contenido principal */}
@@ -91,10 +95,10 @@ export default function HomePage() {
           {/* Columna Izquierda: Búsqueda */}
           <div className="flex flex-col gap-4 md:gap-6 animate-in fade-in slide-in-from-left-8 duration-700">
             <div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-3 md:mb-4">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground mb-3 md:mb-4">
                 ¡Revisá tu auto <br className="hidden md:block"/> en un segundo! 🚗
               </h1>
-              <p className="text-base md:text-lg text-slate-600 max-w-md">
+              <p className="text-base md:text-lg text-muted-foreground max-w-md">
                 Ingresá tu patente para saber cuándo fue tu último service y cuándo te toca el próximo. Fácil y rápido.
               </p>
             </div>
@@ -107,14 +111,14 @@ export default function HomePage() {
                     onChange={(e) => setQuery(e.target.value.toUpperCase())}
                     placeholder="AB123CD"
                     maxLength={8}
-                    className="h-16 md:h-24 w-full rounded-xl md:rounded-2xl border-2 border-slate-200 bg-white px-4 md:px-6 text-center text-xl md:text-3xl font-black uppercase tracking-[0.2em] md:tracking-[0.2em] text-slate-800 shadow-sm transition-colors placeholder:text-slate-200 focus-visible:border-blue-500 focus-visible:ring-0"
+                    className="h-16 md:h-24 w-full rounded-xl md:rounded-2xl border-2 border-border bg-card px-4 md:px-6 text-center text-xl md:text-3xl font-black uppercase tracking-[0.2em] md:tracking-[0.2em] text-foreground shadow-sm transition-colors placeholder:text-muted-foreground/40 focus-visible:border-primary focus-visible:ring-0"
                   />
                 </div>
                 <Button
                   type="submit"
                   size="lg"
                   disabled={searchState === "loading" || query.length < 6}
-                  className="h-14 md:h-16 w-full rounded-xl md:rounded-2xl bg-blue-600 text-base md:text-lg font-bold shadow-md hover:bg-blue-700 transition-all"
+                  className="h-14 md:h-16 w-full rounded-xl md:rounded-2xl bg-primary text-base md:text-lg font-bold shadow-md hover:bg-primary/90 transition-all"
                 >
                   <Search className="mr-2 size-4 md:size-5" />
                   {searchState === "loading" ? "Buscando..." : "Buscar mi auto"}
@@ -124,11 +128,11 @@ export default function HomePage() {
           </div>
 
           {/* Columna Derecha: Resultados */}
-          <div className="relative flex min-h-[320px] md:min-h-0 md:h-[450px] w-full items-center justify-center rounded-3xl border-2 border-dashed border-slate-200 bg-slate-100/50 p-5 md:p-10">
+          <div className="relative flex min-h-[320px] md:min-h-0 md:h-[450px] w-full items-center justify-center rounded-3xl border-2 border-dashed border-border bg-muted/50 p-5 md:p-10">
             
             {/* Estado Inicial */}
             {searchState === "idle" && (
-              <div className="text-center text-slate-400 animate-in fade-in zoom-in-95 duration-500">
+              <div className="text-center text-muted-foreground animate-in fade-in zoom-in-95 duration-500">
                 <CarFront className="mx-auto size-12 md:size-16 mb-3 md:mb-4 opacity-50" />
                 <p className="text-base md:text-lg font-medium">Acá vas a ver los datos <br/> de tu vehículo.</p>
               </div>
@@ -136,12 +140,12 @@ export default function HomePage() {
 
             {/* No encontrado */}
             {searchState === "not-found" && (
-              <div className="text-center text-red-500 animate-in fade-in zoom-in-95 duration-300">
-                <div className="mx-auto mb-3 md:mb-4 flex size-12 md:size-16 items-center justify-center rounded-full bg-red-100">
+              <div className="text-center text-destructive animate-in fade-in zoom-in-95 duration-300">
+                <div className="mx-auto mb-3 md:mb-4 flex size-12 md:size-16 items-center justify-center rounded-full bg-destructive/10">
                   <AlertCircle className="size-6 md:size-8" />
                 </div>
                 <h3 className="text-lg md:text-xl font-bold mb-2">¡Ups! No lo encontramos</h3>
-                <p className="text-sm md:text-base text-slate-600">
+                <p className="text-sm md:text-base text-muted-foreground">
                   No tenemos registros para la patente <b>{query}</b>. ¿Está bien escrita?
                 </p>
               </div>
@@ -149,51 +153,49 @@ export default function HomePage() {
 
             {/* Encontrado - Modo Conversacional */}
             {searchState === "found" && result && (
-              <div className="absolute inset-0 h-full w-full rounded-3xl bg-white p-6 md:p-8 shadow-xl border border-slate-100 flex flex-col justify-between overflow-y-auto animate-in fade-in zoom-in-95 duration-500">
+              <div className="absolute inset-0 h-full w-full rounded-3xl bg-card p-6 md:p-8 shadow-xl border border-border flex flex-col justify-between overflow-y-auto animate-in fade-in zoom-in-95 duration-500">
                 
                 <div>
                   <div className="mb-3 md:mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-2 md:gap-3">
-                      <div className="flex px-2 py-1 md:px-3 md:py-1 bg-slate-100 border border-slate-200 rounded-lg text-base md:text-lg font-black tracking-widest text-slate-700">
+                      <div className="flex px-2 py-1 md:px-3 md:py-1 bg-muted border border-border rounded-lg text-base md:text-lg font-black tracking-widest text-foreground">
                         {result.plate}
                       </div>
                     </div>
-                    {/* Se quitó el span del brand/model de esta sección */}
                   </div>
 
-                  <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2 md:mb-3">
+                  <h2 className="text-2xl md:text-3xl font-extrabold text-foreground mb-2 md:mb-3">
                     ¡Hola, {result.ownerName ? result.ownerName.split(" ")[0] : "Cliente"}! 👋
                   </h2>
 
-                  {/* CAMBIO: Texto explicativo dinámico con la marca y modelo */}
-                  <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-                    El último service {result.brand ? `a tu ${result.brand} ${result.model || ""}`.trim() : "a tu vehículo"} lo hicimos el <b>{new Date(result.serviceDate).toLocaleDateString("es-AR")}</b>, cuando tenía <b>{result.mileage.toLocaleString("es-AR")} km</b>.
+                  <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+                    El último service {result.brand ? `a tu ${result.brand} ${result.model || ""}`.trim() : "a tu vehículo"} lo hicimos el <b className="text-foreground">{new Date(result.serviceDate).toLocaleDateString("es-AR")}</b>, cuando tenía <b className="text-foreground">{result.mileage.toLocaleString("es-AR")} km</b>.
                   </p>
                   
-                  <div className="mt-3 flex flex-col gap-2 rounded-xl bg-slate-50 p-3 md:p-4 border border-slate-100">
+                  <div className="mt-3 flex flex-col gap-2 rounded-xl bg-muted p-3 md:p-4 border border-border">
                     <div className="flex items-start gap-2 md:gap-3">
-                      <Wrench className="size-4 md:size-5 text-blue-500 mt-0.5 shrink-0" />
-                      <p className="text-xs md:text-sm text-slate-600">
-                        Ese día usamos aceite <b>{result.oilType || "No detallado"}</b> y te renovamos {getChangedFiltersText(result)}.
+                      <Wrench className="size-4 md:size-5 text-primary mt-0.5 shrink-0" />
+                      <p className="text-xs md:text-sm text-muted-foreground">
+                        Ese día usamos aceite <b className="text-foreground">{result.oilType || "No detallado"}</b> y te renovamos {getChangedFiltersText(result)}.
                       </p>
                     </div>
                     {result.notes && (
-                      <p className="text-[11px] md:text-xs text-slate-500 italic border-t border-slate-200/60 pt-2 mt-1">
+                      <p className="text-[11px] md:text-xs text-muted-foreground italic border-t border-border pt-2 mt-1">
                         <b>Nota técnica:</b> {result.notes}
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-xl md:rounded-2xl bg-blue-600 p-4 md:p-5 text-white shadow-lg text-center flex flex-col justify-center shrink-0">
-                  <p className="text-blue-100 text-[10px] md:text-xs font-medium uppercase tracking-wider mb-1">
+                <div className="mt-4 rounded-xl md:rounded-2xl bg-primary p-4 md:p-5 text-primary-foreground shadow-lg text-center flex flex-col justify-center shrink-0">
+                  <p className="text-primary-foreground/70 text-[10px] md:text-xs font-medium uppercase tracking-wider mb-1">
                     Próximo service recomendado
                   </p>
                   <p className="text-2xl md:text-3xl font-black">
                     A los {(result.nextServiceMileage || result.mileage + 5000).toLocaleString("es-AR")} km
                   </p>
-                  <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-blue-200">
-                    ¡Te esperamos en Lubricar! ✨
+                  <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-primary-foreground/80">
+                    ¡Te esperamos en Lubricar!
                   </p>
                 </div>
 
