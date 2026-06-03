@@ -8,8 +8,8 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Lubricar - Sistema de Servicios Vehiculares',
-  description: 'Sistema de gestión de servicios vehiculares Lubricar',
+  title: 'Lubricentro 208 - Sistema de Servicios Vehiculares',
+  description: 'Sistema de gestión de servicios vehiculares Lubricentro 208 de Banfield',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -40,7 +40,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
         >

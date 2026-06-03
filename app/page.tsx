@@ -68,10 +68,10 @@ export default function HomePage() {
       
       {/* Cabecera ultra minimalista */}
       <header className="flex-none flex items-center justify-between px-4 sm:px-6 py-4 md:px-12">
-        <div className="relative h-10 w-28 md:h-12 md:w-36">
+        <div className="relative h-14 w-40 md:h-16 md:w-48">
           <Image
-            src="/lubricar-logo.jpg"
-            alt="Lubricar"
+            src="/lubricentro-logo.png"
+            alt="Lubricentro 208"
             fill
             className="object-contain"
             priority
@@ -79,7 +79,7 @@ export default function HomePage() {
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Button asChild variant="ghost" className="text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950">
+          <Button asChild variant="ghost" className="text-muted-foreground hover:text-primary hover:bg-primary/10">
             <Link href="/login" className="flex items-center gap-2">
               <LogIn className="size-4 md:size-5" />
               <span className="hidden sm:inline font-medium">Ingreso</span>
@@ -195,7 +195,7 @@ export default function HomePage() {
                     A los {(result.nextServiceMileage || result.mileage + 5000).toLocaleString("es-AR")} km
                   </p>
                   <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-primary-foreground/80">
-                    ¡Te esperamos en Lubricar!
+                    ¡Te esperamos en Lubricentro 208!
                   </p>
                 </div>
 

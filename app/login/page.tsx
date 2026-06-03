@@ -79,10 +79,10 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="mb-8 flex flex-col items-center gap-3">
-            <div className="relative h-20 w-32">
+            <div className="relative h-24 w-40">
               <Image
-                src="/lubricar-logo.jpg"
-                alt="Lubricar"
+                src="/lubricentro-logo.png"
+                alt="Lubricentro 208"
                 fill
                 className="object-contain"
                 priority
@@ -97,7 +97,7 @@ export default function LoginPage() {
               </CardTitle>
 
               <p className="text-sm text-muted-foreground">
-                Solo para personal autorizado de Lubricar
+                Solo para personal autorizado de Lubricentro 208
               </p>
             </CardHeader>
 
@@ -117,7 +117,7 @@ export default function LoginPage() {
                   <Input
                     id="email"
                     type="email"
-                    placeholder="nombre@lubricar.com"
+                    placeholder="nombre@lubricentro208.com"
                     className="h-12 text-base"
                     value={email}
                     onChange={(e) =>
@@ -182,7 +182,7 @@ export default function LoginPage() {
       <footer className="border-t border-border py-5 text-center text-xs text-muted-foreground">
         &copy;{" "}
         {new Date().getFullYear()}{" "}
-        Lubricar. Todos los derechos
+        Lubricentro 208. Todos los derechos
         reservados.
       </footer>
     </div>
