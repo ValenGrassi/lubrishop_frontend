@@ -17,18 +17,14 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
         <Link href="/buscar" className="flex items-center gap-3">
-            <div className="relative h-12 w-24 md:h-14 md:w-28">
+            <div className="relative h-9 w-40 md:h-10 md:w-48">
             <Image
               src="/lubricentro-logo.png"
               alt="Lubricentro 208"
               fill
-              className="object-contain"
+              className="object-contain object-left"
               priority
             />
-          </div>
-          <div className="hidden flex-col leading-tight sm:flex">
-            <span className="text-base font-bold text-primary">Service Tracker</span>
-            <span className="text-xs text-muted-foreground">Lubricentro 208</span>
           </div>
         </Link>
 

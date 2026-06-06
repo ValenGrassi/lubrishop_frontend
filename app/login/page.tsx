@@ -79,7 +79,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="mb-8 flex flex-col items-center gap-3">
-            <div className="relative h-24 w-40">
+            <div className="relative h-16 w-64">
               <Image
                 src="/lubricentro-logo.png"
                 alt="Lubricentro 208"

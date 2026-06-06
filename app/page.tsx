@@ -68,12 +68,12 @@ export default function HomePage() {
       
       {/* Cabecera ultra minimalista */}
       <header className="flex-none flex items-center justify-between px-4 sm:px-6 py-4 md:px-12">
-        <div className="relative h-14 w-40 md:h-16 md:w-48">
+        <div className="relative h-10 w-44 md:h-12 md:w-52">
           <Image
             src="/lubricentro-logo.png"
             alt="Lubricentro 208"
             fill
-            className="object-contain"
+            className="object-contain object-left"
             priority
           />
         </div>
