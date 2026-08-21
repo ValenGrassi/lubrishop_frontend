@@ -8,9 +8,9 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Lubricentro JF - Sistema de Servicios Vehiculares',
+  title: 'Lubristar - Sistema de Servicios Vehiculares',
   description:
-    'Sistema de gestión de servicios vehiculares de Lubricentro JF, ubicado en S2183 Arequito, Santa Fe, Argentina.',
+    'Sistema de gestión de servicios vehiculares de Lubristar, ubicado en Gral. Pedro Díaz 699, B1688 Hurlingham, Provincia de Buenos Aires.',
   generator: 'v0.app',
   icons: {
     icon: [

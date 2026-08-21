@@ -68,10 +68,10 @@ export default function HomePage() {
       
       {/* Cabecera ultra minimalista */}
       <header className="flex-none flex items-center justify-between px-4 sm:px-6 py-4 md:px-12">
-        <div className="relative h-11 w-40 shrink-0 rounded-md bg-white p-1 md:h-14 md:w-48">
+        <div className="relative h-11 w-40 shrink-0 rounded-md bg-black p-1.5 md:h-14 md:w-48">
           <Image
-            src="/lubricentro-jf-logo.png"
-            alt="Lubricentro JF"
+            src="/lubristar-logo.png"
+            alt="Lubristar"
             fill
             className="object-contain"
             priority
@@ -195,7 +195,7 @@ export default function HomePage() {
                     A los {(result.nextServiceMileage || result.mileage + 5000).toLocaleString("es-AR")} km
                   </p>
                   <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-primary-foreground/80">
-                    ¡Te esperamos en Lubricentro JF!
+                    ¡Te esperamos en Lubristar!
                   </p>
                 </div>
 
@@ -207,8 +207,8 @@ export default function HomePage() {
       </main>
 
       <footer className="flex-none border-t border-border px-4 py-3 text-center text-xs text-muted-foreground sm:px-6 md:px-12">
-        <span className="font-medium text-foreground">Lubricentro JF</span> &mdash; S2183 Arequito, Santa Fe,
-        Argentina
+        <span className="font-medium text-foreground">Lubristar</span> &mdash; Gral. Pedro Díaz 699, B1688
+        Hurlingham, Provincia de Buenos Aires
       </footer>
     </div>
   )
