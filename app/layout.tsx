@@ -8,23 +8,14 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Lubricentro 208 - Sistema de Servicios Vehiculares',
-  description: 'Sistema de gestión de servicios vehiculares Lubricentro 208 de Banfield',
+  title: 'Lubricentro JF - Sistema de Servicios Vehiculares',
+  description:
+    'Sistema de gestión de servicios vehiculares de Lubricentro JF, ubicado en S2183 Arequito, Santa Fe, Argentina.',
   generator: 'v0.app',
   icons: {
     icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
+      { url: '/icon-light-32x32.png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
     apple: '/apple-icon.png',
   },

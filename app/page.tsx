@@ -68,12 +68,12 @@ export default function HomePage() {
       
       {/* Cabecera ultra minimalista */}
       <header className="flex-none flex items-center justify-between px-4 sm:px-6 py-4 md:px-12">
-        <div className="relative h-10 w-44 md:h-12 md:w-52">
+        <div className="relative h-11 w-40 shrink-0 rounded-md bg-white p-1 md:h-14 md:w-48">
           <Image
-            src="/lubricentro-logo.png"
-            alt="Lubricentro 208"
+            src="/lubricentro-jf-logo.png"
+            alt="Lubricentro JF"
             fill
-            className="object-contain object-left"
+            className="object-contain"
             priority
           />
         </div>
@@ -195,7 +195,7 @@ export default function HomePage() {
                     A los {(result.nextServiceMileage || result.mileage + 5000).toLocaleString("es-AR")} km
                   </p>
                   <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-primary-foreground/80">
-                    ¡Te esperamos en Lubricentro 208!
+                    ¡Te esperamos en Lubricentro JF!
                   </p>
                 </div>
 
@@ -205,6 +205,11 @@ export default function HomePage() {
 
         </div>
       </main>
+
+      <footer className="flex-none border-t border-border px-4 py-3 text-center text-xs text-muted-foreground sm:px-6 md:px-12">
+        <span className="font-medium text-foreground">Lubricentro JF</span> &mdash; S2183 Arequito, Santa Fe,
+        Argentina
+      </footer>
     </div>
   )
 }

@@ -79,10 +79,10 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="mb-8 flex flex-col items-center gap-3">
-            <div className="relative h-16 w-64">
+            <div className="relative h-20 w-56 rounded-lg bg-white p-2">
               <Image
-                src="/lubricentro-logo.png"
-                alt="Lubricentro 208"
+                src="/lubricentro-jf-logo.png"
+                alt="Lubricentro JF"
                 fill
                 className="object-contain"
                 priority
@@ -97,7 +97,7 @@ export default function LoginPage() {
               </CardTitle>
 
               <p className="text-sm text-muted-foreground">
-                Solo para personal autorizado de Lubricentro 208
+                Solo para personal autorizado de Lubricentro JF
               </p>
             </CardHeader>
 
@@ -117,7 +117,7 @@ export default function LoginPage() {
                   <Input
                     id="email"
                     type="email"
-                    placeholder="nombre@lubricentro208.com"
+                    placeholder="nombre@lubricentrojf.com"
                     className="h-12 text-base"
                     value={email}
                     onChange={(e) =>
@@ -180,10 +180,13 @@ export default function LoginPage() {
       </main>
 
       <footer className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        &copy;{" "}
-        {new Date().getFullYear()}{" "}
-        Lubricentro 208. Todos los derechos
-        reservados.
+        <p>
+          &copy;{" "}
+          {new Date().getFullYear()}{" "}
+          Lubricentro JF. Todos los derechos
+          reservados.
+        </p>
+        <p className="mt-1">S2183 Arequito, Santa Fe, Argentina</p>
       </footer>
     </div>
   )
