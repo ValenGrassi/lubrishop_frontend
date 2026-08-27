@@ -79,10 +79,10 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="mb-8 flex flex-col items-center gap-3">
-            <div className="relative h-20 w-56 rounded-lg bg-black p-3">
+            <div className="relative h-20 w-56 overflow-hidden rounded-lg border border-border bg-card p-2">
               <Image
-                src="/lubristar-logo.png"
-                alt="Lubristar"
+                src="/lubrishop-logo.png"
+                alt="Lubrishop"
                 fill
                 className="object-contain"
                 priority
@@ -97,7 +97,7 @@ export default function LoginPage() {
               </CardTitle>
 
               <p className="text-sm text-muted-foreground">
-                Solo para personal autorizado de Lubristar
+                Solo para personal autorizado de Lubrishop
               </p>
             </CardHeader>
 
@@ -117,7 +117,7 @@ export default function LoginPage() {
                   <Input
                     id="email"
                     type="email"
-                    placeholder="nombre@lubristar.com"
+                    placeholder="nombre@lubrishop.com"
                     className="h-12 text-base"
                     value={email}
                     onChange={(e) =>
@@ -183,10 +183,10 @@ export default function LoginPage() {
         <p>
           &copy;{" "}
           {new Date().getFullYear()}{" "}
-          Lubristar. Todos los derechos
+          Lubrishop. Todos los derechos
           reservados.
         </p>
-        <p className="mt-1">Gral. Pedro Díaz 699, B1688 Hurlingham, Provincia de Buenos Aires</p>
+        <p className="mt-1">Pres. Juan Domingo Perón 1201, B1753AWY San Justo, Provincia de Buenos Aires</p>
       </footer>
     </div>
   )

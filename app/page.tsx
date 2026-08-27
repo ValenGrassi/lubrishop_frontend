@@ -68,10 +68,10 @@ export default function HomePage() {
       
       {/* Cabecera ultra minimalista */}
       <header className="flex-none flex items-center justify-between px-4 sm:px-6 py-4 md:px-12">
-        <div className="relative h-11 w-40 shrink-0 rounded-md bg-black p-1.5 md:h-14 md:w-48">
+        <div className="relative h-11 w-40 shrink-0 overflow-hidden rounded-md border border-border bg-card p-1 md:h-14 md:w-48">
           <Image
-            src="/lubristar-logo.png"
-            alt="Lubristar"
+            src="/lubrishop-logo.png"
+            alt="Lubrishop"
             fill
             className="object-contain"
             priority
@@ -195,7 +195,7 @@ export default function HomePage() {
                     A los {(result.nextServiceMileage || result.mileage + 5000).toLocaleString("es-AR")} km
                   </p>
                   <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-primary-foreground/80">
-                    ¡Te esperamos en Lubristar!
+                    ¡Te esperamos en Lubrishop!
                   </p>
                 </div>
 
@@ -207,8 +207,8 @@ export default function HomePage() {
       </main>
 
       <footer className="flex-none border-t border-border px-4 py-3 text-center text-xs text-muted-foreground sm:px-6 md:px-12">
-        <span className="font-medium text-foreground">Lubristar</span> &mdash; Gral. Pedro Díaz 699, B1688
-        Hurlingham, Provincia de Buenos Aires
+        <span className="font-medium text-foreground">Lubrishop</span> &mdash; Pres. Juan Domingo Perón 1201,
+        B1753AWY San Justo, Provincia de Buenos Aires
       </footer>
     </div>
   )

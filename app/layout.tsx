@@ -8,9 +8,9 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Lubristar - Sistema de Servicios Vehiculares',
+  title: 'Lubrishop - Sistema de Servicios Vehiculares',
   description:
-    'Sistema de gestión de servicios vehiculares de Lubristar, ubicado en Gral. Pedro Díaz 699, B1688 Hurlingham, Provincia de Buenos Aires.',
+    'Sistema de gestión de servicios vehiculares de Lubrishop, ubicado en Pres. Juan Domingo Perón 1201, B1753AWY San Justo, Provincia de Buenos Aires.',
   generator: 'v0.app',
   icons: {
     icon: [

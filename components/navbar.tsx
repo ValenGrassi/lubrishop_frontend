@@ -17,10 +17,10 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
         <Link href="/buscar" className="flex items-center gap-3">
-          <div className="relative h-10 w-36 shrink-0 rounded-md bg-black p-1.5 md:h-11 md:w-40">
+          <div className="relative h-10 w-36 shrink-0 overflow-hidden rounded-md border border-border bg-card p-1 md:h-11 md:w-40">
             <Image
-              src="/lubristar-logo.png"
-              alt="Lubristar"
+              src="/lubrishop-logo.png"
+              alt="Lubrishop"
               fill
               className="object-contain"
               priority
