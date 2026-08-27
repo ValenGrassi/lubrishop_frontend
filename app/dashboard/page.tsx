@@ -1,7 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { toast } from "sonner"
 import {
   Car,
   Plus,
@@ -15,11 +17,23 @@ import {
   User,
   Trash2,
   Settings2,
-  FileText
+  FileText,
+  MessageCircle,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react"
 
 import { getToken, logout } from "@/lib/auth"
 import API_URL from "@/lib/api"
+import { formatDMY, maskDMY, dmyToISO, addMonths } from "@/lib/date"
+import { waLink } from "@/lib/recontacto"
+import {
+  getSettings,
+  DEFAULT_SETTINGS,
+  type Settings,
+} from "@/services/settingsService"
+
+const PAGE_SIZE = 12
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -53,6 +67,7 @@ type Vehicle = {
   airFilter: boolean
   fuelFilter: boolean
   serviceDate: string
+  recontacto: boolean
   notes?: string
 }
 
@@ -65,6 +80,10 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null)
+  const [formError, setFormError] = useState("")
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
+  const [page, setPage] = useState(1)
+  const [saving, setSaving] = useState(false)
 
   const [formData, setFormData] = useState({
     plate: "",
@@ -90,6 +109,7 @@ export default function Dashboard() {
       return
     }
     fetchVehicles()
+    getSettings().then(setSettings)
   }, [])
 
   useEffect(() => {
@@ -99,7 +119,14 @@ export default function Dashboard() {
         (vehicle.ownerName || "").toLowerCase().includes(search.toLowerCase())
     )
     setFilteredVehicles(filtered)
+    setPage(1)
   }, [search, vehicles])
+
+  const totalPages = Math.max(1, Math.ceil(filteredVehicles.length / PAGE_SIZE))
+  const pageItems = useMemo(
+    () => filteredVehicles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [filteredVehicles, page]
+  )
 
   async function fetchVehicles() {
     try {
@@ -133,6 +160,7 @@ export default function Dashboard() {
 
   function handleOpenCreate() {
     setEditingVehicle(null)
+    setFormError("")
     setFormData({
       plate: "",
       mileage: "",
@@ -147,13 +175,14 @@ export default function Dashboard() {
       airFilter: false,
       fuelFilter: false,
       notes: "",
-      serviceDate: "",
+      serviceDate: formatDMY(new Date()),
     })
     setOpen(true)
   }
 
   function handleEdit(vehicle: Vehicle) {
     setEditingVehicle(vehicle)
+    setFormError("")
     setFormData({
       plate: vehicle.plate,
       mileage: vehicle.mileage.toString(),
@@ -171,7 +200,7 @@ export default function Dashboard() {
       airFilter: vehicle.airFilter,
       fuelFilter: vehicle.fuelFilter,
       notes: vehicle.notes || "",
-      serviceDate: vehicle.serviceDate?.split("T")[0] || "",
+      serviceDate: vehicle.serviceDate ? formatDMY(vehicle.serviceDate) : "",
     })
     setOpen(true)
   }
@@ -180,23 +209,37 @@ export default function Dashboard() {
     e: React.FormEvent
   ) {
     e.preventDefault()
-  
+    setFormError("")
+
+    // Fecha de service: se ingresa como día/mes/año y se convierte a ISO.
+    let isoServiceDate = ""
+    if (formData.serviceDate.trim()) {
+      isoServiceDate = dmyToISO(formData.serviceDate)
+      if (!isoServiceDate) {
+        setFormError(
+          "La fecha de service debe tener el formato día/mes/año, por ejemplo 05/09/2026."
+        )
+        return
+      }
+    }
+
+    setSaving(true)
     try {
       const token = getToken()
-  
+
       const method =
         editingVehicle
           ? "PUT"
           : "POST"
-  
+
       const url = editingVehicle
         ? `${API_URL}/vehicles/${editingVehicle.id}`
         : `${API_URL}/vehicles`
-  
+
       const mileageNumber = Number(
         formData.mileage
       )
-  
+
       const nextServiceMileage =
         formData.nextServiceMileage &&
         formData.nextServiceMileage !== ""
@@ -204,32 +247,52 @@ export default function Dashboard() {
               formData.nextServiceMileage
             )
           : mileageNumber + 5000
-  
-      await fetch(url, {
+
+      const response = await fetch(url, {
         method,
-  
+
         headers: {
           "Content-Type":
             "application/json",
-  
+
           Authorization:
             `Bearer ${token}`,
         },
-  
+
         body: JSON.stringify({
           ...formData,
-  
+
           mileage: mileageNumber,
-  
+
           nextServiceMileage,
+
+          serviceDate: isoServiceDate,
         }),
       })
-  
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null)
+        if (response.status === 409) {
+          setFormError(
+            data?.message ||
+              "Ya existe un vehículo con esa patente. Buscalo para editarlo."
+          )
+        } else {
+          setFormError("No se pudo guardar. Revisá los datos e intentá de nuevo.")
+        }
+        return
+      }
+
       setOpen(false)
-  
+      toast.success(
+        editingVehicle ? "Cambios guardados" : "Service registrado"
+      )
       fetchVehicles()
     } catch (error) {
       console.log(error)
+      setFormError("No se pudo guardar. Verificá tu conexión.")
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -245,9 +308,11 @@ export default function Dashboard() {
           Authorization: `Bearer ${token}`,
         },
       })
+      toast.success("Vehículo eliminado")
       fetchVehicles()
     } catch (error) {
       console.log(error)
+      toast.error("No se pudo eliminar")
     }
   }
 
@@ -276,14 +341,27 @@ export default function Dashboard() {
             </p>
           </div>
 
-          <Button
-            variant="ghost"
-            onClick={handleLogout}
-            className="gap-2 text-muted-foreground hover:text-foreground"
-          >
-            <LogOut className="size-4" />
-            <span className="hidden sm:inline">Cerrar sesión</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              asChild
+              variant="outline"
+              className="gap-2"
+            >
+              <Link href="/recontacto">
+                <MessageCircle className="size-4" />
+                <span className="hidden sm:inline">Recontacto</span>
+              </Link>
+            </Button>
+
+            <Button
+              variant="ghost"
+              onClick={handleLogout}
+              className="gap-2 text-muted-foreground hover:text-foreground"
+            >
+              <LogOut className="size-4" />
+              <span className="hidden sm:inline">Cerrar sesión</span>
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -308,7 +386,7 @@ export default function Dashboard() {
 
         {/* Cards Grid */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredVehicles.map((vehicle) => (
+          {pageItems.map((vehicle) => (
             <Card
               key={vehicle.id}
               className="flex flex-col overflow-hidden transition-shadow hover:shadow-md"
@@ -356,14 +434,23 @@ export default function Dashboard() {
                       value={`${vehicle.mileage.toLocaleString("es-AR")} km`}
                     />
                     <InfoItem
-                      label="Próximo Service"
+                      label="Próximo Service (km)"
                       value={
                         vehicle.nextServiceMileage
                           ? `${vehicle.nextServiceMileage.toLocaleString(
                               "es-AR"
                             )} km`
                           : "-"
-                      }                    
+                      }
+                    />
+                    <InfoItem
+                      label="Próximo Service (fecha aprox.)"
+                      value={formatDMY(
+                        addMonths(
+                          vehicle.serviceDate,
+                          settings.serviceIntervalMonths
+                        )
+                      )}
                     />
                   </div>
                 </div>
@@ -377,7 +464,7 @@ export default function Dashboard() {
                     <InfoItem label="Aceite Usado" value={vehicle.oilType || "-"} />
                     <InfoItem
                       label="Fecha"
-                      value={new Date(vehicle.serviceDate).toLocaleDateString("es-AR")}
+                      value={formatDMY(vehicle.serviceDate)}
                     />
                   </div>
                   
@@ -394,23 +481,56 @@ export default function Dashboard() {
                 </div>
               </CardContent>
 
-              <CardFooter className="grid grid-cols-2 gap-3 border-t bg-muted/20 p-4">
-                <Button
-                  variant="outline"
-                  onClick={() => handleEdit(vehicle)}
-                  className="w-full gap-2 text-primary hover:text-primary"
-                >
-                  <Pencil className="size-4" />
-                  Editar
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => handleDelete(vehicle.id)}
-                  className="w-full gap-2 text-destructive hover:bg-destructive hover:text-destructive-foreground border-destructive/30"
-                >
-                  <Trash2 className="size-4" />
-                  Eliminar
-                </Button>
+              <CardFooter className="flex flex-col gap-3 border-t bg-muted/20 p-4">
+                {vehicle.phone ? (
+                  <Button
+                    asChild
+                    className="w-full gap-2 bg-[#25D366] text-white hover:bg-[#20bd5a]"
+                  >
+                    <a
+                      href={waLink(
+                        vehicle.phone,
+                        buildServiceMessage(
+                          vehicle,
+                          settings.serviceIntervalMonths
+                        )
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle className="size-4" />
+                      Enviar service por WhatsApp
+                    </a>
+                  </Button>
+                ) : (
+                  <Button
+                    disabled
+                    variant="outline"
+                    className="w-full gap-2 text-muted-foreground"
+                  >
+                    <Phone className="size-4" />
+                    Sin teléfono cargado
+                  </Button>
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => handleEdit(vehicle)}
+                    className="w-full gap-2 text-primary hover:text-primary"
+                  >
+                    <Pencil className="size-4" />
+                    Editar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleDelete(vehicle.id)}
+                    className="w-full gap-2 text-destructive hover:bg-destructive hover:text-destructive-foreground border-destructive/30"
+                  >
+                    <Trash2 className="size-4" />
+                    Eliminar
+                  </Button>
+                </div>
               </CardFooter>
             </Card>
           ))}
@@ -422,6 +542,39 @@ export default function Dashboard() {
             </div>
           )}
         </div>
+
+        {/* Paginación */}
+        {filteredVehicles.length > PAGE_SIZE && (
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1}
+            >
+              <ChevronLeft className="size-4" />
+              Anterior
+            </Button>
+            <span className="text-sm text-muted-foreground">
+              Página {page} de {totalPages}
+              <span className="hidden sm:inline">
+                {" "}
+                · {filteredVehicles.length} vehículos
+              </span>
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page >= totalPages}
+            >
+              Siguiente
+              <ChevronRight className="size-4" />
+            </Button>
+          </div>
+        )}
       </main>
 
       {/* Modal */}
@@ -538,11 +691,16 @@ export default function Dashboard() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-foreground/80">Fecha de servicio</label>
+                  <label className="text-xs font-medium text-foreground/80">Fecha de servicio (día/mes/año)</label>
                   <Input
-                    type="date"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="dd/mm/aaaa"
+                    maxLength={10}
                     value={formData.serviceDate}
-                    onChange={(e) => setFormData({ ...formData, serviceDate: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, serviceDate: maskDMY(e.target.value) })
+                    }
                   />
                 </div>
               </div>
@@ -617,19 +775,50 @@ export default function Dashboard() {
               </div>
             </div>
 
+            {formError && (
+              <div className="rounded-md border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-500">
+                {formError}
+              </div>
+            )}
+
             {/* Footer Modal */}
             <div className="flex justify-end gap-3 pt-4 border-t">
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="min-w-[140px]">
-                {editingVehicle ? "Guardar cambios" : "Registrar service"}
+              <Button type="submit" className="min-w-[140px]" disabled={saving}>
+                {saving
+                  ? "Guardando..."
+                  : editingVehicle
+                  ? "Guardar cambios"
+                  : "Registrar service"}
               </Button>
             </div>
           </form>
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+// Mensaje de WhatsApp con el resumen del service recién hecho + recordatorio del próximo.
+function buildServiceMessage(vehicle: Vehicle, intervalMonths: number): string {
+  const nombre = vehicle.ownerName?.trim()
+    ? ` ${vehicle.ownerName.trim().split(" ")[0]}`
+    : ""
+
+  const auto = `${vehicle.brand || ""} ${vehicle.model || ""}`.trim() || "tu vehículo"
+
+  const fecha = formatDMY(vehicle.serviceDate)
+  const km = vehicle.mileage.toLocaleString("es-AR")
+  const proxFecha = formatDMY(addMonths(vehicle.serviceDate, intervalMonths))
+  const proxKm = vehicle.nextServiceMileage
+    ? ` o a los ${vehicle.nextServiceMileage.toLocaleString("es-AR")} km`
+    : ""
+
+  return (
+    `Hola${nombre}, te hicimos el service de tu ${auto} el ${fecha} con ${km} km. ` +
+    `El próximo te toca aprox. el ${proxFecha}${proxKm}. ¡Gracias por elegir Lubrishop! 🚗`
   )
 }
 

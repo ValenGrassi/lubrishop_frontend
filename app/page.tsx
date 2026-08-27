@@ -1,15 +1,23 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Search, LogIn, CarFront, CheckCircle2, Wrench, AlertCircle } from "lucide-react"
+import { Search, LogIn, CarFront, Wrench, AlertCircle, MessageCircle } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 import { searchVehicle } from "@/services/vehicleService"
+import { formatDMY, addMonths } from "@/lib/date"
+import { monthsSince, waLink } from "@/lib/recontacto"
+import {
+  getSettings,
+  DEFAULT_SETTINGS,
+  type Settings,
+} from "@/services/settingsService"
+import { SHOP_NAME, SHOP_WHATSAPP, SHOP_WHATSAPP_SET } from "@/lib/shop"
 
 interface VehicleData {
   plate: string;
@@ -34,6 +42,11 @@ export default function HomePage() {
   const [query, setQuery] = useState("")
   const [searchState, setSearchState] = useState<SearchState>("idle")
   const [result, setResult] = useState<VehicleData | null>(null)
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
+
+  useEffect(() => {
+    getSettings().then(setSettings)
+  }, [])
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault()
@@ -62,6 +75,12 @@ export default function HomePage() {
     if (filters.length === 1) return `el filtro de ${filters[0]}`
     return `los filtros de ${filters.slice(0, -1).join(", ")} y ${filters[filters.length - 1]}`
   }
+
+  const monthsOld = result ? monthsSince(result.serviceDate) : 0
+  const isDue = !!result && monthsOld >= settings.serviceIntervalMonths
+  const autoLabel = result
+    ? `${result.brand || ""} ${result.model || ""}`.trim() || "mi vehículo"
+    : "mi vehículo"
 
   return (
     <div className="flex min-h-[100dvh] md:h-screen w-full flex-col bg-background font-sans text-foreground md:overflow-hidden">
@@ -169,7 +188,7 @@ export default function HomePage() {
                   </h2>
 
                   <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                    El último service {result.brand ? `a tu ${result.brand} ${result.model || ""}`.trim() : "a tu vehículo"} lo hicimos el <b className="text-foreground">{new Date(result.serviceDate).toLocaleDateString("es-AR")}</b>, cuando tenía <b className="text-foreground">{result.mileage.toLocaleString("es-AR")} km</b>.
+                    El último service {result.brand ? `a tu ${result.brand} ${result.model || ""}`.trim() : "a tu vehículo"} lo hicimos el <b className="text-foreground">{formatDMY(result.serviceDate)}</b>, cuando tenía <b className="text-foreground">{result.mileage.toLocaleString("es-AR")} km</b>.
                   </p>
                   
                   <div className="mt-3 flex flex-col gap-2 rounded-xl bg-muted p-3 md:p-4 border border-border">
@@ -187,16 +206,54 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-xl md:rounded-2xl bg-primary p-4 md:p-5 text-primary-foreground shadow-lg text-center flex flex-col justify-center shrink-0">
-                  <p className="text-primary-foreground/70 text-[10px] md:text-xs font-medium uppercase tracking-wider mb-1">
-                    Próximo service recomendado
-                  </p>
-                  <p className="text-2xl md:text-3xl font-black">
-                    A los {(result.nextServiceMileage || result.mileage + 5000).toLocaleString("es-AR")} km
-                  </p>
-                  <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-primary-foreground/80">
-                    ¡Te esperamos en Lubrishop!
-                  </p>
+                <div className="mt-4 shrink-0 space-y-3">
+                  {isDue && (
+                    <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 md:p-4 text-center">
+                      <p className="text-sm md:text-base font-bold text-amber-700 dark:text-amber-400">
+                        🔧 Ya te toca el service
+                      </p>
+                      <p className="mt-1 text-xs md:text-sm text-muted-foreground">
+                        Pasaron {monthsOld} meses desde el último. Coordiná tu turno:
+                      </p>
+                      {SHOP_WHATSAPP_SET ? (
+                        <Button
+                          asChild
+                          className="mt-2 w-full gap-2 bg-[#25D366] text-white hover:bg-[#20bd5a]"
+                        >
+                          <a
+                            href={waLink(
+                              SHOP_WHATSAPP,
+                              `Hola, quiero coordinar un turno para el service de ${autoLabel} (patente ${result.plate}).`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <MessageCircle className="size-4" />
+                            Pedir turno por WhatsApp
+                          </a>
+                        </Button>
+                      ) : (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Escribinos o pasá por {SHOP_NAME}.
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="rounded-xl md:rounded-2xl bg-primary p-4 md:p-5 text-primary-foreground shadow-lg text-center flex flex-col justify-center">
+                    <p className="text-primary-foreground/70 text-[10px] md:text-xs font-medium uppercase tracking-wider mb-1">
+                      Próximo service recomendado
+                    </p>
+                    <p className="text-2xl md:text-3xl font-black">
+                      A los {(result.nextServiceMileage || result.mileage + 5000).toLocaleString("es-AR")} km
+                    </p>
+                    <p className="mt-0.5 text-xs md:text-sm font-semibold text-primary-foreground/80">
+                      o aprox. el {formatDMY(addMonths(result.serviceDate, settings.serviceIntervalMonths))}
+                    </p>
+                    <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-primary-foreground/80">
+                      ¡Te esperamos en {SHOP_NAME}!
+                    </p>
+                  </div>
                 </div>
 
               </div>
